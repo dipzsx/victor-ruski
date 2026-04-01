@@ -1,0 +1,321 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;700;900&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  #card-root {
+    min-height: 520px;
+    width: 100%;
+    background-color: #d9eaf7;
+    background-image:
+      linear-gradient(#a8c8e8 1px, transparent 1px),
+      linear-gradient(90deg, #a8c8e8 1px, transparent 1px);
+    background-size: 36px 36px;
+    font-family: 'Nunito', sans-serif;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stage { display: none; flex-direction: column; align-items: center; justify-content: center; padding: 32px 24px; text-align: center; width: 100%; max-width: 480px; min-height: 520px; }
+  .stage.active { display: flex; }
+
+  /* CONFETTI */
+  .confetti-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .confetti-piece {
+    position: absolute;
+    width: 10px; height: 10px;
+    top: -20px;
+    border-radius: 2px;
+    animation: confettiFall linear infinite;
+    opacity: 0.85;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(580px) rotate(720deg); opacity: 0; }
+  }
+
+  /* VINYL */
+  .vinyl-wrap { position: absolute; bottom: 18px; right: 20px; display: flex; align-items: center; gap: 10px; z-index: 10; cursor: pointer; user-select: none; }
+  .vinyl { width: 56px; height: 56px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #444 16%, #1a1a1a 18%, #111 30%, #222 32%, #111 50%, #222 52%, #111 70%, #222 72%, #111 90%); box-shadow: 0 2px 8px #0004; position: relative; transition: box-shadow 0.2s; }
+  .vinyl.spinning { animation: spin 2.5s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .vinyl::after { content: ''; position: absolute; top: 50%; left: 50%; width: 10px; height: 10px; background: #e8c0b0; border-radius: 50%; transform: translate(-50%,-50%); }
+  .vinyl-label { font-size: 11px; color: #2a4a6e; font-weight: 700; line-height: 1.3; max-width: 80px; }
+  .vinyl-label span { display: block; font-weight: 400; font-size: 10px; color: #4a6a8e; }
+
+  /* STAGE 1 */
+  .q-card { background: #ffffffcc; border-radius: 24px; padding: 36px 32px; box-shadow: 0 4px 24px #b0cce422; border: 2px solid #b8d6f0; z-index: 1; }
+  .q-text { font-family: 'Pacifico', cursive; font-size: 26px; color: #1a4a7a; margin-bottom: 28px; line-height: 1.4; }
+  .btn-row { display: flex; gap: 16px; justify-content: center; }
+  .btn { padding: 12px 38px; border-radius: 50px; border: none; font-size: 18px; font-family: 'Nunito', sans-serif; font-weight: 900; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+  .btn:hover { transform: scale(1.07); }
+  .btn-yes { background: #4caf80; color: #fff; box-shadow: 0 4px 14px #4caf8055; }
+  .btn-no  { background: #e07070; color: #fff; box-shadow: 0 4px 14px #e0707055; }
+
+  /* STAGE 2 */
+  .hb-title { font-family: 'Pacifico', cursive; font-size: 30px; color: #1a4a7a; margin-bottom: 6px; z-index: 1; line-height: 1.3; }
+  .sub-title { font-size: 14px; color: #4a7aaa; margin-bottom: 18px; z-index: 1; font-style: italic; }
+
+  /* CAKE */
+  .cake-scene { position: relative; z-index: 1; }
+  svg.cake-svg { overflow: visible; }
+
+  /* CANDLE FLAMES */
+  .flame { cursor: pointer; transition: opacity 0.3s; }
+  .flame:hover { opacity: 0.7; }
+  .flame.out { display: none; }
+  .blow-hint { font-size: 13px; color: #5a8ab0; margin-top: 10px; z-index:1; font-style:italic; }
+  .all-blown { font-family: 'Pacifico', cursive; font-size: 20px; color: #4caf80; margin-top: 12px; z-index:1; display: none; }
+  .next-btn { margin-top: 14px; padding: 11px 34px; border-radius: 50px; background: #4a90d9; color: #fff; border: none; font-size: 16px; font-family: 'Nunito', sans-serif; font-weight: 900; cursor: pointer; z-index:1; display:none; transition: transform 0.15s; }
+  .next-btn:hover { transform: scale(1.07); }
+
+  /* WRONG CHOICE */
+  .wrong-card { background: #ffffffcc; border-radius: 24px; padding: 36px 32px; box-shadow: 0 4px 24px #b0cce422; border: 2px solid #f0b8b8; z-index: 1; max-width: 340px; }
+  .wrong-emoji { font-size: 52px; margin-bottom: 10px; }
+  .wrong-text { font-family: 'Pacifico', cursive; font-size: 22px; color: #c04040; margin-bottom: 20px; line-height: 1.4; }
+  .try-again-btn { padding: 11px 34px; border-radius: 50px; background: #e07070; color: #fff; border: none; font-size: 16px; font-family: 'Nunito', sans-serif; font-weight: 900; cursor: pointer; transition: transform 0.15s; }
+  .try-again-btn:hover { transform: scale(1.07); }
+
+  /* STAGE 3 */
+  .s3-title { font-family: 'Pacifico', cursive; font-size: 26px; color: #1a4a7a; z-index:1; line-height: 1.4; margin-bottom: 4px; }
+  .s3-fact { font-size: 13px; color: #4a6a8e; z-index:1; margin-bottom: 14px; font-style: italic; max-width: 340px; line-height: 1.5; }
+  .cupcake-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 12px; z-index:1; flex-wrap: wrap; }
+  .cupcake { animation: cupcakeBounce 1.2s ease-in-out infinite; font-size: 36px; }
+  .cupcake:nth-child(2) { animation-delay: 0.15s; }
+  .cupcake:nth-child(3) { animation-delay: 0.3s; }
+  .cupcake:nth-child(4) { animation-delay: 0.45s; }
+  .cupcake:nth-child(5) { animation-delay: 0.6s; }
+  @keyframes cupcakeBounce {
+    0%,100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-10px) scale(1.12); }
+  }
+  .big-cake-wrap { z-index:1; margin-bottom: 6px; }
+  .s3-footer { font-size: 13px; color: #2a5a8a; z-index:1; font-weight:700; }
+</style>
+
+<div id="card-root">
+  <div class="confetti-container" id="confetti"></div>
+
+  <!-- VINYL PLAYER -->
+  <div class="vinyl-wrap" id="vinyl-wrap" onclick="toggleMusic()">
+    <div class="vinyl" id="vinyl-disc"></div>
+    <div class="vinyl-label">Lovers Rock<span>TV Girl</span></div>
+  </div>
+
+  <!-- STAGE 1: Question -->
+  <div class="stage active" id="stage1">
+    <div class="q-card">
+      <div class="q-text">do you want to see something? 👀</div>
+      <div class="btn-row">
+        <button class="btn btn-yes" onclick="goStage(2)">YES ✨</button>
+        <button class="btn btn-no" onclick="goWrong()">NO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 2: Birthday + Cake -->
+  <div class="stage" id="stage2">
+    <div class="hb-title">HAPPY BIRTHDAY</div>
+    <div class="hb-title" style="font-size:34px; color:#c25c10; margin-bottom:4px;">MR. RUSKI 🎂</div>
+    <div class="sub-title">blow em candles too!</div>
+    <div class="cake-scene">
+      <svg class="cake-svg" width="240" height="220" viewBox="0 0 240 220">
+        <!-- Cake body -->
+        <rect x="30" y="110" width="180" height="80" rx="12" fill="#f5c6a0"/>
+        <rect x="30" y="110" width="180" height="28" rx="8" fill="#f9dfc0"/>
+        <!-- Second tier -->
+        <rect x="55" y="68" width="130" height="50" rx="10" fill="#f7b3c2"/>
+        <rect x="55" y="68" width="130" height="22" rx="8" fill="#fcd3df"/>
+        <!-- Frosting top drips -->
+        <ellipse cx="120" cy="68" rx="65" ry="10" fill="#fff9fc"/>
+        <circle cx="75" cy="74" r="5" fill="#fff9fc"/>
+        <circle cx="100" cy="76" r="4" fill="#fff9fc"/>
+        <circle cx="145" cy="76" r="4" fill="#fff9fc"/>
+        <circle cx="165" cy="73" r="5" fill="#fff9fc"/>
+        <!-- Plate -->
+        <ellipse cx="120" cy="192" rx="96" ry="14" fill="#e8d0b0"/>
+        <!-- Decorations -->
+        <circle cx="70" cy="130" r="5" fill="#e05090"/>
+        <circle cx="100" cy="135" r="4" fill="#60b060"/>
+        <circle cx="140" cy="135" r="4" fill="#e05090"/>
+        <circle cx="170" cy="130" r="5" fill="#60b060"/>
+        <circle cx="90" cy="85" r="3" fill="#f0c040"/>
+        <circle cx="150" cy="85" r="3" fill="#f0c040"/>
+        <!-- 7 Candles -->
+        <rect x="62" y="40" width="8" height="30" rx="3" fill="#ff9966"/>
+        <rect x="80" y="38" width="8" height="32" rx="3" fill="#66ccff"/>
+        <rect x="98" y="40" width="8" height="30" rx="3" fill="#ff99cc"/>
+        <rect x="116" y="37" width="8" height="33" rx="3" fill="#99ff99"/>
+        <rect x="134" y="40" width="8" height="30" rx="3" fill="#ffcc00"/>
+        <rect x="152" y="38" width="8" height="32" rx="3" fill="#cc99ff"/>
+        <rect x="170" y="40" width="8" height="30" rx="3" fill="#ff6666"/>
+        <!-- Flames (clickable) -->
+        <g class="flame" id="f0" onclick="blowCandle(0)"><ellipse cx="66" cy="34" rx="5" ry="8" fill="#ffdd00" opacity="0.9"/><ellipse cx="66" cy="34" rx="3" ry="5" fill="#ff8800"/><ellipse cx="66" cy="32" rx="1.5" ry="3" fill="#fff"/></g>
+        <g class="flame" id="f1" onclick="blowCandle(1)"><ellipse cx="84" cy="32" rx="5" ry="8" fill="#ffdd00" opacity="0.9"/><ellipse cx="84" cy="32" rx="3" ry="5" fill="#ff8800"/><ellipse cx="84" cy="30" rx="1.5" ry="3" fill="#fff"/></g>
+        <g class="flame" id="f2" onclick="blowCandle(2)"><ellipse cx="102" cy="34" rx="5" ry="8" fill="#ffdd00" opacity="0.9"/><ellipse cx="102" cy="34" rx="3" ry="5" fill="#ff8800"/><ellipse cx="102" cy="32" rx="1.5" ry="3" fill="#fff"/></g>
+        <g class="flame" id="f3" onclick="blowCandle(3)"><ellipse cx="120" cy="31" rx="5" ry="8" fill="#ffdd00" opacity="0.9"/><ellipse cx="120" cy="31" rx="3" ry="5" fill="#ff8800"/><ellipse cx="120" cy="29" rx="1.5" ry="3" fill="#fff"/></g>
+        <g class="flame" id="f4" onclick="blowCandle(4)"><ellipse cx="138" cy="34" rx="5" ry="8" fill="#ffdd00" opacity="0.9"/><ellipse cx="138" cy="34" rx="3" ry="5" fill="#ff8800"/><ellipse cx="138" cy="32" rx="1.5" ry="3" fill="#fff"/></g>
+        <g class="flame" id="f5" onclick="blowCandle(5)"><ellipse cx="156" cy="32" rx="5" ry="8" fill="#ffdd00" opacity="0.9"/><ellipse cx="156" cy="32" rx="3" ry="5" fill="#ff8800"/><ellipse cx="156" cy="30" rx="1.5" ry="3" fill="#fff"/></g>
+        <g class="flame" id="f6" onclick="blowCandle(6)"><ellipse cx="174" cy="34" rx="5" ry="8" fill="#ffdd00" opacity="0.9"/><ellipse cx="174" cy="34" rx="3" ry="5" fill="#ff8800"/><ellipse cx="174" cy="32" rx="1.5" ry="3" fill="#fff"/></g>
+      </svg>
+    </div>
+    <div class="blow-hint" id="blow-hint">👆 click each flame to blow it out!</div>
+    <div class="all-blown" id="all-blown">🎉 All candles blown! 🎉</div>
+    <button class="next-btn" id="next-btn" onclick="goStage(3)">Continue ➜</button>
+  </div>
+
+  <!-- WRONG CHOICE -->
+  <div class="stage" id="stage-wrong">
+    <div class="wrong-card">
+      <div class="wrong-emoji">😅</div>
+      <div class="wrong-text">wrong choice...<br>try again!</div>
+      <button class="try-again-btn" onclick="goStage(1)">Try Again 🔄</button>
+    </div>
+  </div>
+
+  <!-- STAGE 3 -->
+  <div class="stage" id="stage3">
+    <div class="s3-title">happy 16th birthday, beta! 🎉</div>
+    <div class="s3-fact">fun fact: florida was first sighted on april 2, 1513 — your birthday! 🌴✨</div>
+    <div class="cupcake-row">
+      <span class="cupcake">🧁</span>
+      <span class="cupcake">🧁</span>
+      <span class="cupcake">🧁</span>
+      <span class="cupcake">🧁</span>
+      <span class="cupcake">🧁</span>
+    </div>
+    <div class="big-cake-wrap">
+      <svg width="200" height="180" viewBox="0 0 200 180">
+        <rect x="20" y="90" width="160" height="72" rx="12" fill="#f5c6a0"/>
+        <rect x="20" y="90" width="160" height="26" rx="8" fill="#f9dfc0"/>
+        <rect x="40" y="52" width="120" height="44" rx="10" fill="#f7b3c2"/>
+        <rect x="40" y="52" width="120" height="20" rx="8" fill="#fcd3df"/>
+        <ellipse cx="100" cy="52" rx="60" ry="9" fill="#fff9fc"/>
+        <circle cx="60" cy="57" r="4" fill="#fff9fc"/>
+        <circle cx="82" cy="59" r="3.5" fill="#fff9fc"/>
+        <circle cx="118" cy="59" r="3.5" fill="#fff9fc"/>
+        <circle cx="140" cy="57" r="4" fill="#fff9fc"/>
+        <ellipse cx="100" cy="164" rx="84" ry="12" fill="#e8d0b0"/>
+        <circle cx="55" cy="110" r="5" fill="#e05090"/>
+        <circle cx="80" cy="115" r="4" fill="#60b060"/>
+        <circle cx="120" cy="115" r="4" fill="#e05090"/>
+        <circle cx="145" cy="110" r="5" fill="#60b060"/>
+        <!-- Stars decorating tier -->
+        <text x="92" y="76" font-size="12" fill="#f0c040" text-anchor="middle">★ ★ ★</text>
+        <text x="100" y="130" font-size="11" fill="#c05090" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="700">16</text>
+      </svg>
+    </div>
+    <div class="s3-footer">here have sum visual cake 🎂💙</div>
+  </div>
+</div>
+
+<script>
+  let candlesLeft = 7;
+  let musicPlaying = false;
+  let audioCtx = null;
+  let gainNode = null;
+  let oscillators = [];
+
+  function makeConfetti(containerId) {
+    const c = document.getElementById(containerId || 'confetti');
+    c.innerHTML = '';
+    const colors = ['#ff6b6b','#ffd166','#06d6a0','#118ab2','#f8b4d9','#a0c4ff','#ffadad','#caffbf'];
+    for (let i = 0; i < 38; i++) {
+      const p = document.createElement('div');
+      p.className = 'confetti-piece';
+      p.style.left = (Math.random() * 100) + '%';
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      p.style.animationDuration = (2.2 + Math.random() * 2.5) + 's';
+      p.style.animationDelay = (Math.random() * 2.5) + 's';
+      p.style.width = (7 + Math.random() * 8) + 'px';
+      p.style.height = (7 + Math.random() * 8) + 'px';
+      p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      p.style.transform = 'rotate(' + (Math.random()*360) + 'deg)';
+      c.appendChild(p);
+    }
+  }
+
+  function goStage(n) {
+    document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+    if (n === 1) document.getElementById('stage1').classList.add('active');
+    else if (n === 2) document.getElementById('stage2').classList.add('active');
+    else if (n === 3) document.getElementById('stage3').classList.add('active');
+    makeConfetti('confetti');
+    if (!musicPlaying) autoPlayMusic();
+  }
+
+  function goWrong() {
+    document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+    document.getElementById('stage-wrong').classList.add('active');
+    makeConfetti('confetti');
+  }
+
+  function blowCandle(i) {
+    const f = document.getElementById('f' + i);
+    if (!f || f.classList.contains('out')) return;
+    f.classList.add('out');
+    candlesLeft--;
+    if (candlesLeft === 0) {
+      document.getElementById('blow-hint').style.display = 'none';
+      document.getElementById('all-blown').style.display = 'block';
+      document.getElementById('next-btn').style.display = 'inline-block';
+      makeConfetti('confetti');
+    }
+  }
+
+  function toggleMusic() {
+    if (musicPlaying) stopMusic();
+    else autoPlayMusic();
+  }
+
+  function autoPlayMusic() {
+    try {
+      if (audioCtx) { audioCtx.close(); }
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      gainNode = audioCtx.createGain();
+      gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gainNode.connect(audioCtx.destination);
+      const notes = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25];
+      const melody = [4,4,5,4,7,6, 4,4,5,4,8,7, 4,4,11,9,7,6,5, 10,10,9,7,8,7];
+      const noteMap = [0,0,0,0,261.63,293.66,329.63,349.23,392,440,493.88,523.25];
+      let t = audioCtx.currentTime + 0.1;
+      oscillators = [];
+      melody.forEach((ni, idx) => {
+        const osc = audioCtx.createOscillator();
+        const g2 = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(noteMap[ni] || 349.23, t);
+        g2.gain.setValueAtTime(0, t);
+        g2.gain.linearRampToValueAtTime(0.12, t + 0.05);
+        g2.gain.linearRampToValueAtTime(0, t + 0.38);
+        osc.connect(g2);
+        g2.connect(gainNode);
+        osc.start(t);
+        osc.stop(t + 0.4);
+        oscillators.push(osc);
+        t += 0.42;
+      });
+      musicPlaying = true;
+      const disc = document.getElementById('vinyl-disc');
+      if (disc) disc.classList.add('spinning');
+      setTimeout(() => {
+        musicPlaying = false;
+        if (disc) disc.classList.remove('spinning');
+      }, melody.length * 420 + 200);
+    } catch(e) {}
+  }
+
+  function stopMusic() {
+    oscillators.forEach(o => { try { o.stop(); } catch(e){} });
+    oscillators = [];
+    musicPlaying = false;
+    const disc = document.getElementById('vinyl-disc');
+    if (disc) disc.classList.remove('spinning');
+  }
+
+  makeConfetti('confetti');
+</script>
